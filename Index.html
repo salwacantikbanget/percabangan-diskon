@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kantin Diskon – Belajar Percabangan Bahasa C</title>
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--ink:#1f1b3a;--teal:#55c7c0;--sun:#ffc934;--tom:#ff5a4e;--mint:#eafff6;--ok:#17a86b}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;background:var(--mint);color:var(--ink)}
+.wrap{max-width:980px;margin:auto;padding:12px}
+h1{font-size:22px;margin:4px 0}
+.top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.pill{background:#fff;border:3px solid var(--ink);border-radius:999px;padding:3px 12px;font-size:14px;display:inline-block;margin:2px 0}
+#scene{position:relative;height:215px;border:3px solid var(--ink);border-radius:18px;overflow:hidden;margin:10px 0;background:linear-gradient(#aeeaf0 0 62%,#f0c47c 62%)}
+#sun{position:absolute;left:46%;top:14px;font-size:34px}
+#stall{position:absolute;right:14px;bottom:38px;width:160px;text-align:center}
+.awn{height:28px;border:3px solid var(--ink);border-radius:10px 10px 0 0;background:repeating-linear-gradient(90deg,var(--tom) 0 20px,#fff 20px 40px)}
+.ctr{height:64px;border:3px solid var(--ink);border-top:0;background:#b9783c;display:flex;align-items:center;justify-content:center;font-size:26px;gap:2px}
+.sign{position:absolute;top:-30px;left:50%;transform:translateX(-50%);background:var(--sun);border:3px solid var(--ink);border-radius:8px;padding:0 8px;font-size:13px;white-space:nowrap}
+#kid{position:absolute;left:12px;bottom:34px;transition:left 1.3s ease-in-out;z-index:2}
+#kid img{width:96px;height:96px;border-radius:50%;border:4px solid var(--ink);background:#000;object-fit:cover;display:block;box-shadow:3px 3px 0 var(--ink)}
+#kid.walk{animation:bob .3s infinite alternate}
+@keyframes bob{to{transform:translateY(-9px) rotate(4deg)}}
+#bub{position:absolute;left:12px;top:10px;max-width:55%;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 10px;font-size:13px;z-index:3}
+.fly{position:absolute;font-size:30px;z-index:4;transition:left 1s ease-in,bottom 1s ease-in}
+.coin{position:absolute;top:-24px;font-size:22px;animation:fall 1.2s ease-in forwards;z-index:5}
+@keyframes fall{to{transform:translateY(250px) rotate(360deg);opacity:.2}}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:12px}
+.grid.one{grid-template-columns:1fr}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.goal{background:var(--sun);border:3px solid var(--ink);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:15px;line-height:1.45}
+.ctx{margin-bottom:10px;font-size:14px;display:flex;gap:8px;flex-wrap:wrap}
+.cards{display:grid;gap:10px}
+.card{display:flex;align-items:center;gap:12px;text-align:left;font:inherit;color:inherit;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:10px 12px;cursor:pointer;position:relative;box-shadow:4px 4px 0 var(--ink);transition:transform .1s,box-shadow .1s}
+.card:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.card:focus-visible,.opt:focus-visible,.btn:focus-visible{outline:4px solid var(--teal)}
+.card:disabled,.opt:disabled{cursor:default}
+.card .e{font-size:42px}
+.card b{display:block;font-size:17px}
+.card small{display:block;font-size:13px}
+.tag{position:absolute;top:-10px;right:10px;background:var(--tom);color:#fff;border:2px solid var(--ink);border-radius:8px;padding:0 6px;font-size:12px}
+.card.best{border-color:var(--ok);background:#e3fff1}
+.card.bad{border-color:var(--tom);background:#ffecea}
+.res{margin-top:6px;font-size:13px;display:none}
+.card.shown .res{display:block}
+.code{background:var(--ink);color:#e9e6ff;border-radius:14px;padding:12px 0;font:14px/1.7 "Courier New",monospace;overflow-x:auto}
+.code div{padding:0 14px;white-space:pre;border-left:5px solid transparent}
+.code .hl{background:#3b3470;border-left-color:var(--sun);color:#fff}
+.code .k{color:#ffc934}
+.code h3{margin:0 14px 6px;font:700 13px "Arial Rounded MT Bold",sans-serif;color:#9fe9e3}
+#msg,#mMsg,.btn{font:inherit;font-size:16px;background:var(--sun);border:3px solid var(--ink);border-radius:12px;padding:8px 18px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.opt{font:inherit;text-align:left;background:var(--ink);color:#e9e6ff;border:3px solid var(--ink);border-radius:14px;padding:8px 12px;cursor:pointer;box-shadow:4px 4px 0 var(--sun)}
+.opt:hover:not(:disabled){transform:translate(-2px,-2px)}
+.opt pre{margin:0;font:13px/1.55 "Courier New",monospace;white-space:pre-wrap}
+.opt.ok{border-color:var(--ok);box-shadow:4px 4px 0 var(--ok)}
+.opt.no{border-color:var(--tom);box-shadow:4px 4px 0 var(--tom)}
+#ov{position:fixed;inset:0;background:rgba(31,27,58,.7);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+#ov>div{background:#fff;border:4px solid var(--ink);border-radius:20px;padding:22px;max-width:460px;text-align:center}
+#ov h2{margin:6px 0 8px}
+#ov p{line-height:1.5;margin:0 0 14px}
+.ovface{width:84px;height:84px;border-radius:50%;border:4px solid var(--ink);object-fit:cover}
+.hide{display:none!important}
+@media(prefers-reduced-motion:reduce){#kid.walk,.coin{animation:none}#kid{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>🏪 Kantin Diskon · Bahasa C</h1>
+    <div>
+      <span class="pill" id="sLv"></span>
+      <span class="pill" id="sRd"></span>
+      <span class="pill" id="sHp"></span>
+      <span class="pill" id="sSc"></span>
+    </div>
+  </div>
+
+  <div id="scene" aria-hidden="true">
+    <div id="sun">☀️</div>
+    <div id="bub">Mau jajan apa ya?</div>
+    <div id="kid"><img id="face" alt="Kamu"></div>
+    <div id="stall"><div class="sign">KANTIN BU ENI · DISKON!</div><div class="awn"></div><div class="ctr">🍡🥟🍩🧋</div></div>
+  </div>
+
+  <div class="grid" id="grid">
+    <div>
+      <div id="pm">
+        <div class="goal" id="goal"></div>
+        <div class="ctx" id="ctx"></div>
+        <div class="cards" id="cards"></div>
+        <div id="msg" aria-live="polite"></div>
+        <p><button class="btn hide" id="next">Lanjut ▶</button></p>
+      </div>
+      <div id="mm" class="hide">
+        <div class="goal" id="mQ"></div>
+        <div class="opts" id="opts"></div>
+        <div id="mMsg" aria-live="polite"></div>
+        <p><button class="btn hide" id="mNext">Lanjut ▶</button></p>
+      </div>
+    </div>
+    <div id="rc">
+      <div class="code" id="code" role="region" aria-label="Aturan diskon dalam bahasa C"></div>
+    </div>
+  </div>
+</div>
+
+<div id="ov"><div><img class="ovface" id="ovFace" alt=""><h2 id="oT"></h2><p id="oP"></p><button class="btn" id="oB"></button></div></div>
+
+<script>
+const FACE="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCACgAKADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD5UooooAKKKKACnwxvNIscalnY4AFMruPhfpiXeoTXMse9YRx6ZoB6Gl4U+HbztHPqbL5R529h9a7rTvD+i2DfubeNlBz0596nu55CTFHuxwMj0qu0hUIh6jgt0p8pk5s10kso3TNvFgHJBTg46f8A6quT3dje2QgubOJ0dstlRgf7oIrA3blzgdPWprT5ioDMT1x2p2FzMi1Twh4bv7nzH08229dgiXna2OpI/Mn3rzrxj4Fi02we901nkjRjlTzgV7AyAQjqGIxms2ZPtFtcWsvzK6EDP6Umuxon3Pm6ir2t2TafqlxbOPuMcfSqNIoKKKKACiiigAooooAKKKntbS4un2W0MkreiKTQBBRW3F4a1FgDKsUGTgedIFzTz4YvAcedaZ/66igDBr1r4R2+zSbm4zw7bSK4N/C2pBC0SwzY7Rygn8q9h8GaVPp3hezjuLd0GN0mB949eSKaJm7Iu3Mmx2IxnHT1qptJw8nfPHrU8qpJPIYUkEadc8lRnjJ/ECnCPcQD3OOaoxGxoZFHy47bsdK1LSAI3IBHrUUCBQwB4NXYHAKqfw9KLgWZEAg+ZuOua5+9Zo5g0TsH/nXQSSfusenWsO4jy7Edjkqe/wDhSKTPK/itp3k6hDeouFmGDx3rgq9h+IdrJe+Gpnw2bdg+PavHqm1jZBRRRQAUUUUAFFFFAGrpdlHtW4ul3oT8kWcb/cn0reM1y0KxIy20QPEUQ2gD8Op+tUbIh23L0UAAemOK0Yip3K2MkYDE/dPrVbEsiS2DHuzY7mlWFOw/WpzticHIcA8qRg/4frSkKuA6gBhuVlYEgdsgf/WNCE0Rrb5yU3KVGSQegq1ZalqViR9jvpYwDnhiKiOxrM5VS3mj5twzjB7dcVG2AMg/hQSzqLPxvdoEj1W0iuoxxvQbHxx3HXp3ro9M1vSNTO2zvBDMP+WN18h/Buh/SvNkG/pggc9RS3NvD5rJHIJUHRwpXP4GqFY9cmjkhOyRGRyfwP0PerdtGd/y84OSK8u0PxHquifu4pBd2RPzW0/zD8O4/CvQ/DPiXR9RmZbXdbXchBNpcydW/wCmbHt7UWE1Y3/lWMlyA3T3rMvFUsSpyenFWrljCXWHS7mRFkYyMAy/MeSMtwR9Ky2uoDB/oYkCqTuD7tyHuDu5xSsNIpXFot9FPayNlZEZSPUEV8+3cLW11NA/3o3KH8DXuulTmLVAkhlEbkqjNna2RxgnrXkHjSzaz8R3iNn523jI9alo1tYw6KUAkgDkmu58H/DfVtdaOa6jNnYk8ySDBYewNIZwyqWOFBJ9qGUqcMCD719Q+HvA+h6Ha4S1WacjBeQZrz3456fptpBYtaxRR3THnYMfLQF0eP0UUUAaWmXgikCv908Vvyzb8FtpbAA4xx+FcdWvp+oN5Rt5T8pIOfemI1958tztyuQC2M4PYZqIzFQajLkAKG69B2qO6G0kLIGAGdwq0hCzXEqN8qsfwp0d5IVyybfqcVnb2YgFjx05p5GTzkmrUUTY1DqIZh5mM4AyMdBUsV9CxA34PvWOBxSqKfKhM6MTxsOGFOEQmUumfkwSw6rVzwppkdxaGWTGST+Qq5eWUKsQjqo9c4rH2iTsaqjJxubHhbx/qehskGoFr6w6fMcsg9q9Y0vUdK8RWgn0+ZZgByjYyp9MV4emkSyIGikVgaW1s9X0a7W60tnjlXkhG4b6ij2kXpcr6vU3SPcp9PhdiZFA9ygPTpXmHxP+G13rOp213oix75PllUnaB/tYrqfDPjmG9kjtdWB0+66N5i8P9CeK7beiwbjLG8ZH31Pb8Dim9TN3i7M808HfDDTtB2XF+Tc3yjO4r8qn2zXcyqIgq7RngKM5CVzXibx5oOlPsnu/OljJGyNtxz/KvNfEnxZuLmN49HhFsG4Mh5c/jUWHa56J4z8YWXhq1dpH8y7IwkIPP4189eItdvdfvmub6QscnavZR6Cqmo39zqM5mu5GkkPUk1UoHsFFFFABSgkHIpKKAL8N+4j8tySmQcds+tTyyCRF2jg1lVoQjC4rSDuyWPiH70VM68mmwA+camYDk4rQQgXK0oTIxUsa/IKco7etGwj0rwVoMl1oUMjS+XG3OO5rUuPDWkI+LmYeZycM+MVu6TpNyvhm1it5PKYRAZxnHFYEnhpo7e7S5Zbu4nUr5srYZM917fpXle0cpu7seyqPLFLluRafpGmPLusp3DDurcGuji09GRVHzMTjNcZomi3WlSrlkYlzuCOSAO2M12MVwwg56is6sn3uduHgk0krXMrxBpLXMSxoISFORvGcH2rjPE9jqem6b5r3jeUWClEc4/LpXQa3LdT6fPLbyutwrALEsZbd6nPSuU1q+vZNAlt7wPjzEIJGPXitqHOuXXQjGQpyU7p3S3OB1JCJd5JO6qdbVzEJIiOM1jMCCQeorskrM8ASiiikAUUUUAFFFFAD4V3yAVqhNkxX2H8qoWKF5TgZwOa1L5dswdejKP0rSmTIVFAG7vTmHy1GjZWpR/qz3xVkvYmT7gx6Vb0qH7RqdpD3llRPzIqrGMouOeBW/wCC7cT+KdPVhwsoc/hSqPli2VTV5JH0raW8a28cQAwqgVS1HTI3ydg/KrluxAGeTT7mT5K8Dc+qi1c5C6sYozjCg1We0xHgKTW22BdefMpMK5GQM498Ug1Kwefy4nUE9yuBTu7Et+9ociYmicptK89fWud8aWD3OiXD8lox5g/Dk/pmvTZ4bW5E6xsrOmDkDjPse9YuvWCx6RfyOB5a28jN9NpqIzlGSa6M9P8AdVoShLS6PnxuBj1FYt1/r2NbUnCAnuKxLrHnsAc1702fD9CKiiioEFFFFABRRRQBf0lgszgnGVxV12LBo27cqax7d/LlVu3etg4cB1IJHf1Fa030ImRKxRuehq1FyrY5qB03cflUsOc7e4FaszLVp/q1z1xius+H6j/hIYZD0U1yUJ+Uj0JNb3hG7WDVo1J2nIOfWsa/wNG1H40z6WiAaNccZ71S1if7NA0jLI6KMlY1yx/CqmlXxltUOc8Vr2oE2S3UV4XU96Mjm4PFNh5JZBIw6EMpXHtzWLda5psrtiOIZP8AC1dpqmkw3HzDMb/3l71z03h3zJM+bHjpkoM0pX6HoYX2W73K+iXVvcOywSDf3Xrj8az/AIraobHwm9nECZrwFGI/hjH3j/IfjXQw29rpFpIxdUjQF5JDx0714d4z8XT65e3bxSOllIfLjjHdB6/XrW2Dp88rvZHNmmIVNNR3Zy1+/lRrkdFBrBY7mJPU1avrp5XZd5K5yfc1Ur1W7nzgUUUUhBRRRQAUUUUAFXdOuER/LmJCHo390/4VSooA6I7Y22ycEd+1KF2yq6/jWTbXSlBHOSAv3HAyV9vpViCRWfCyYPbHetoyT3M3G2xfhcLMYz64q3bKTOGU4ZTWfMPmjfdhwOuOCRV+0uFSRZGBKnrjqKJptDg7PU9Q8IeKRCiW+oNsYYAc9DXpum6hGdrBhtboQetfP63li8Y/fLn0YEGrdp4ol0dR9jvA0fXynyyn/CvNnhnJ3ij0qeIUV7zPo2SZJIlwfwFUpFQ/dryLR/i7EMR6rp0oH/PSBgf0P+NJr3xaD2zxeH7OSOZhj7RcY+T3VR3+prL6pWb5bHZDGUYxvcZ8Wtdlu7xvD+nklYxvumU9TjIT+prxrUZysjQpkbflbPH4V6v8GtAfxH4ue7vi0sNsDNKznO9z0B/Hms34q/DzU7XxPNNpNlJPaTtkGMdCa7YxjRtTRw1+fEJ1v6seVUV0V54L8Q2jAS6VckkZ+Vd38qzbrRtStf8Aj4sLmP8A3oyKu6ORxa3Rn0U943Q4dGU+4xTKZIUUUUAFFFFABRRRQAV3Hwf8Mf8ACUeM7W3lQtaw/vZvoOg/Oo/Anw31/wAZnzNOgEVoDg3M3Cfh619PfDD4Z2ngSwaZJWuNQnUCaUjAHoAPSkwOY+MXw3tb/SrC70C3itr9ZPJkAGFmyPlz75AGfevnCSOaCV4pUaKRGKujDBVh1BHrX2/rFsNQ0y5tCdhkX5G/uN1U/nivOvFHgHS/iFbnVraZNJ8Rg+VeI6bopJV4bco5B75HXNaQqW0ZEo31R8zrIwPz7sVMuH+6M/UV7rYfs/XkhJvfEFnGnbyLdnz+ZFP8V/BfSNI8Ny3VrqN9NdwBWkldVEYXPzttAzgDJ69q0dRISizwcwtnkAU+KGRnVFUFicDBr1/wN8L45dWi/wCEiP2iyZWYRQOULDaSpJ4YZ44xXS6P8PvDMvit7nS47yPTtPdVffN5gnnByygnog4B7k1Lqo0jBs6P4S+GP+Eb8Io86bbu7/eyZHI9BXT/AGdZVkcgHHTPrVi5uDMQBgDoFHQCrFtFmMIP4q4ZPnlc9iL9nTsUYrSLePNA2+oFLcafauwBjjlGP4lBxWnNbbAO/rSJCzg7RTSMnO6uc5q3hXRNWjCX+lWkmOh8sAivNfF37PcWp6fPeeEX8q7iyxtnPyv7A9jXtRQqxDDBrqPCClUkJ7mrjuYVWuU/N3V9LvdHv5bPUraS2uYzhkkXBqlX6FfGX4V6Z8QdFkHlpb6tEpMFyq859D6ivgbxDo95oGs3emalEYrq2co6n27j2rU42Z1FFemfDD4Sat40UXcrfYtLB/1rD5n/AN0f1oA83ghkuJkigjaSVzhVUZJP0r2z4b/AnVNWkgvfEQNnZZDeR/G49/SvdvA/wy8OeEVRrSzSa6HW4lG5j9PSu+yoX5elAXMvTNKtdKsIbOxhSKCJdqqowBWhGoIwR8p7UpGaVVIyc4xQIy76zIOY+K5HVtLuItQbUtKlWC+YBZY5P9VcgdN3ow7MPxr0IkFcFcjHSqVzZxzKdpBB7N/Q0rDTOLg8WfZgItVhmsJO/mjKE+zDg1oQ6ha6lDJGk8M0UgKOquDkEYPH0q7c6M4BCltp6jGQaybjwzZyKxmsLeU+pi2n8xilYq5x+kxX0fh6zgt9Rj/teG6l07y5CN8aAlDKSfmbC7SPcmus0uzj06wgsrNWWGIbV4yWPck+pPJrzGZn8N+K723iYGC2uoJwZQDIY5MBxvPOOn5V7XEgRiN+VPII9PrSkuxpTaT1ILeIqfm5c1qwKRg55FNt4MnlcCp1XHt2qEjeVS4shLjBpIfkJB6VJjPakAye1MlMgl+Z84rq/DsWy1GR15rnYojJMqjnJrsbCMRRKoxwKpIyqSurFqvAP2m/hMfFOmjXtAtlOr2qnzUUczp6fUV7/wBKhmcgZBBXvmqMT//Z";
+const $=id=>document.getElementById(id);
+const rp=n=>"Rp"+Math.round(n).toLocaleString("id-ID");
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>[...a].sort(()=>Math.random()-.5);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const HARI={Senin:1,Rabu:3,Jumat:5};
+const FOODS=[["Batagor","🥟"],["Cilok","🍡"],["Seblak","🍜"],["Cireng","🧆"],["Es Teh","🧋"],["Donat","🍩"],["Roti Bakar","🥪"],["Pisang Goreng","🍌"],["Risol","🥠"],["Sosis Bakar","🌭"],["Es Jeruk","🍹"],["Bakwan","🥮"]];
+
+/* Tiap level: aturan diskon dalam bahasa C (lines), fungsi f yang menjalankannya,
+   dan soal pilihan kode (mc). f(ctx,total,jumlah) -> {d: potongan, b: cabang yang jalan (-1 = tidak ada)} */
+const LV=[
+{n:"if",goal:"s",p:[4,18],q:[1,1],ctx:0,pre:[],
+ intro:"Blok <b>if</b> hanya jalan kalau kondisinya <b>benar</b> (bukan 0). Kalau salah, blok dilewati dan tidak ada diskon.",
+ lines:["if (harga >= 10000) {","  diskon = 20;","}"],br:[[0,1]],bn:["if"],ds:["diskon 20%"],
+ f:(c,t)=>t>=10000?{d:t*.2,b:0}:{d:0,b:-1},
+ mc:[
+ {q:"Diskon 20% jika harga <b>minimal</b> Rp10.000. Kode C mana yang benar?",a:"if (harga >= 10000) {\n  diskon = 20;\n}",w:["if (harga = 10000) {\n  diskon = 20;\n}","if (harga <= 10000) {\n  diskon = 20;\n}"],
+  e:"“Minimal” berarti lebih besar atau sama dengan (>=). Satu tanda = itu penugasan, bukan perbandingan."},
+ {q:"Mana kode C yang penulisannya <b>benar</b>?",a:"if (harga >= 10000) {\n  diskon = 20;\n}",w:["if harga >= 10000 {\n  diskon = 20;\n}","if (harga >= 10000) {\n  diskon = 20\n}"],
+  e:"Di C, kondisi if wajib dalam tanda kurung ( ) dan setiap pernyataan diakhiri titik koma ;"}]},
+{n:"if – else",goal:"s",p:[2,8],q:[1,5],ctx:0,pre:[],
+ intro:"<b>if-else</b> selalu memilih salah satu. Kondisi benar masuk <b>if</b>; kalau tidak, otomatis masuk <b>else</b>. Perhatikan <b>jumlah</b> beli.",
+ lines:["if (jumlah >= 3) {","  diskon = 30;","} else {","  diskon = 0;","}"],br:[[0,1],[2,3]],bn:["if","else"],ds:["diskon 30%","tanpa diskon"],
+ f:(c,t,q)=>q>=3?{d:t*.3,b:0}:{d:0,b:1},
+ mc:[
+ {q:"Jumlah beli ≥ 3 diskon 30%, kalau tidak diskon 0%. Kode C yang benar?",a:"if (jumlah >= 3) {\n  diskon = 30;\n} else {\n  diskon = 0;\n}",w:["if (jumlah >= 3) {\n  diskon = 30;\n} else (jumlah < 3) {\n  diskon = 0;\n}","if (jumlah >= 3) {\n  diskon = 0;\n} else {\n  diskon = 30;\n}"],
+  e:"else tidak punya kondisi: ia jalan otomatis ketika if bernilai salah. Isi tiap blok juga jangan tertukar."},
+ {q:"Diskon 30% hanya jika jumlah beli <b>tepat 3</b>. Perbandingan yang benar di C?",a:"if (jumlah == 3) {\n  diskon = 30;\n}",w:["if (jumlah = 3) {\n  diskon = 30;\n}","if (jumlah === 3) {\n  diskon = 30;\n}"],
+  e:"Perbandingan sama dengan di C adalah ==. Tanda = itu penugasan, dan === tidak ada di C (itu JavaScript)."}]},
+{n:"if – else if – else",goal:"s",p:[4,22],q:[1,1],ctx:0,pre:[],
+ intro:"<b>else if</b> dicek berurutan dari atas. Begitu satu kondisi benar, sisanya <b>tidak dicek lagi</b>.",
+ lines:["if (harga >= 15000) {","  diskon = 25;","} else if (harga >= 8000) {","  diskon = 10;","} else {","  diskon = 0;","}"],br:[[0,1],[2,3],[4,5]],bn:["if","else if","else"],ds:["diskon 25%","diskon 10%","tanpa diskon"],
+ f:(c,t)=>t>=15000?{d:t*.25,b:0}:t>=8000?{d:t*.1,b:1}:{d:0,b:2},
+ mc:[
+ {q:"Harga ≥ 15000 diskon 25%, harga ≥ 8000 diskon 10%, selain itu 0%. Kode yang benar?",a:"if (harga >= 15000) {\n  diskon = 25;\n} else if (harga >= 8000) {\n  diskon = 10;\n} else {\n  diskon = 0;\n}",
+  w:["if (harga >= 8000) {\n  diskon = 10;\n} else if (harga >= 15000) {\n  diskon = 25;\n} else {\n  diskon = 0;\n}","if (harga >= 15000) {\n  diskon = 25;\n}\nif (harga >= 8000) {\n  diskon = 10;\n} else {\n  diskon = 0;\n}"],
+  e:"Urutan penting: syarat paling ketat (≥ 15000) dicek dulu, dan pakai else if agar sisanya dilewati. Dua if terpisah akan menimpa hasil."},
+ {q:"Mana penulisan <b>else if</b> yang benar di C?",a:"if (harga >= 15000) {\n  diskon = 25;\n} else if (harga >= 8000) {\n  diskon = 10;\n}",w:["if (harga >= 15000) {\n  diskon = 25;\n} elseif (harga >= 8000) {\n  diskon = 10;\n}","if (harga >= 15000) {\n  diskon = 25;\n} elif (harga >= 8000) {\n  diskon = 10;\n}"],
+  e:"Di C ditulis dua kata: else if. “elseif” dan “elif” (milik Python) tidak dikenal."}]},
+{n:"Kondisi && (dan)",goal:"s",p:[5,20],q:[1,1],ctx:2,pre:[],
+ intro:"Tanda <b>&&</b> artinya <b>DAN</b>: kedua syarat harus benar. Cek juga <b>member</b> (1 = ya, 0 = bukan) dan <b>hari</b> (1 = Senin ... 5 = Jumat).",
+ lines:["if (member == 1 && harga >= 10000) {","  diskon = 35;","} else if (hari == 5) {","  diskon = 15;","} else if (harga >= 12000) {","  diskon = 10;","} else {","  diskon = 0;","}"],br:[[0,1],[2,3],[4,5],[6,7]],bn:["if","else if #1","else if #2","else"],ds:["diskon 35%","diskon 15%","diskon 10%","tanpa diskon"],
+ f:(c,t)=>c.member&&t>=10000?{d:t*.35,b:0}:c.hari=="Jumat"?{d:t*.15,b:1}:t>=12000?{d:t*.1,b:2}:{d:0,b:3},
+ mc:[
+ {q:"Diskon 35% jika <b>member DAN harga ≥ 10000</b>. Kode yang benar?",a:"if (member == 1 && harga >= 10000) {\n  diskon = 35;\n}",w:["if (member == 1 || harga >= 10000) {\n  diskon = 35;\n}","if (member == 1 and harga >= 10000) {\n  diskon = 35;\n}"],
+  e:"DAN di C adalah &&. Tanda || berarti ATAU, dan “and” adalah milik Python."},
+ {q:"Hari Jumat disimpan sebagai angka 5. Cara cek hari Jumat yang benar?",a:"if (hari == 5) {\n  diskon = 15;\n}",w:["if (hari = 5) {\n  diskon = 15;\n}","if (hari == \"Jumat\") {\n  diskon = 15;\n}"],
+  e:"hari bertipe int, jadi dibandingkan dengan ==. Teks tidak bisa dibandingkan dengan == di C (butuh strcmp)."}]},
+{n:"Boss: || (atau)",goal:"p",p:[2,12],q:[1,5],ctx:1,pre:[0],
+ intro:"Tanda <b>||</b> artinya <b>ATAU</b>: cukup satu syarat benar. Sekarang diskon berupa potongan rupiah, dan tujuanmu <b>total bayar paling murah</b>.",
+ lines:["int total = harga * jumlah;","if (total >= 30000) {","  potongan = 8000;","} else if (total >= 20000 || jumlah >= 4) {","  potongan = 4000;","} else if (hari == 5) {","  potongan = 2000;","} else {","  potongan = 0;","}"],br:[[1,2],[3,4],[5,6],[7,8]],bn:["if","else if #1","else if #2","else"],ds:["potongan Rp8.000","potongan Rp4.000","potongan Rp2.000","tanpa potongan"],
+ f:(c,t,q)=>t>=30000?{d:8000,b:0}:(t>=20000||q>=4)?{d:4000,b:1}:c.hari=="Jumat"?{d:2000,b:2}:{d:0,b:3},
+ mc:[
+ {q:"Potongan Rp4.000 jika <b>total ≥ 20000 ATAU jumlah ≥ 4</b>. Kondisi yang benar?",a:"} else if (total >= 20000 || jumlah >= 4) {\n  potongan = 4000;",w:["} else if (total >= 20000 && jumlah >= 4) {\n  potongan = 4000;","} else if (total >= 20000 or jumlah >= 4) {\n  potongan = 4000;"],
+  e:"ATAU di C adalah ||. Dengan && keduanya harus benar, dan “or” tidak ada di C."},
+ {q:"Simpan harga × jumlah ke variabel bertipe int bernama total. Baris C yang benar?",a:"int total = harga * jumlah;",w:["total = harga x jumlah;","int total == harga * jumlah;"],
+  e:"Perkalian memakai *, dan = adalah penugasan sedangkan == adalah perbandingan."}]}
+];
+const PER=3;
+let S,R;
+
+function renderCode(hl){
+  const l=LV[S.lv];
+  $("code").innerHTML="<h3>Aturan diskon (bahasa C):</h3>"+l.lines.map((t,i)=>
+    `<div class="${hl.includes(i)?"hl":""}">${esc(t).replace(/\b(if|else|int)\b/g,'<span class="k">$1</span>')}</div>`).join("");
+}
+function hud(ph){
+  $("sLv").textContent="Level "+(S.lv+1)+"/"+LV.length+": "+LV[S.lv].n;
+  $("sRd").textContent=ph||("Jajan "+S.rd+"/"+PER);
+  $("sHp").textContent="❤️".repeat(S.hp)+"🖤".repeat(3-S.hp);
+  $("sSc").textContent="⭐ "+S.sc;
+}
+function mode(m){
+  $("pm").classList.toggle("hide",m!="p");$("mm").classList.toggle("hide",m!="m");
+  $("rc").classList.toggle("hide",m!="p");
+  $("grid").classList.toggle("one",m=="m");
+}
+function overlay(t,p,b,fn){
+  $("oT").textContent=t;$("oP").innerHTML=p;$("oB").textContent=b;
+  $("ov").classList.remove("hide");
+  $("oB").onclick=()=>{$("ov").classList.add("hide");fn()};
+  $("oB").focus();
+}
+function gameOver(){
+  overlay("Uang jajan habis 😵","Nyawamu habis. Pelajari lagi urutan if, else if, dan else, lalu ulangi level ini.","Ulangi level",()=>startLevel(S.lv,true));
+}
+function gen(){
+  const l=LV[S.lv];let last;
+  for(let k=0;k<400;k++){
+    const c={hari:pick(["Senin","Rabu","Jumat"]),member:Math.random()<.5};
+    const items=shuf(FOODS).slice(0,3).map(f=>{
+      const p=Math.round(rnd(l.p[0]*2,l.p[1]*2)/2)*1000,q=rnd(l.q[0],l.q[1]),t=p*q,r=l.f(c,t,q);
+      const d=Math.round(r.d);return{n:f[0],e:f[1],p,q,t,d,b:r.b,pay:t-d};
+    });
+    const m=items.map(i=>l.goal=="s"?i.d:-i.pay),mx=Math.max(...m);
+    last={c,items,best:m.indexOf(mx)};
+    if(m.filter(x=>x==mx).length>1)continue;
+    if(new Set(items.map(i=>i.b)).size<2&&k<300)continue;
+    return last;
+  }
+  return last;
+}
+
+/* ===== FASE 1: TEBAK DISKON ===== */
+function newRound(){
+  const l=LV[S.lv];R=gen();S.lock=false;
+  mode("p");
+  $("goal").innerHTML=l.goal=="s"?"🎯 Baca kode C di samping, lalu pilih jajanan yang memberi <b>potongan (hemat) terbesar</b>!":"🎯 Baca kode C di samping, lalu pilih jajanan dengan <b>total bayar paling murah</b>!";
+  const cx=[];
+  if(l.ctx>=1)cx.push("📅 hari = <b>"+HARI[R.c.hari]+"</b> ("+R.c.hari+")");
+  if(l.ctx==2)cx.push("🪪 member = <b>"+(R.c.member?1:0)+"</b>");
+  $("ctx").innerHTML=cx.map(x=>`<span class="pill">${x}</span>`).join("");
+  $("cards").innerHTML=R.items.map((it,i)=>`<button class="card" data-i="${i}">
+    <span class="tag">DISKON</span><span class="e">${it.e}</span>
+    <span><b>${it.n}</b><small>harga = ${it.p}${it.q>1?", jumlah = "+it.q:""}</small><small>total harga = ${rp(it.t)}</small><small class="res"></small></span></button>`).join("");
+  document.querySelectorAll(".card").forEach(b=>b.onclick=()=>choose(+b.dataset.i));
+  $("msg").textContent="";$("next").classList.add("hide");
+  const k=$("kid");k.style.transition="";k.classList.remove("walk");k.style.left="12px";
+  $("bub").textContent="Jajan apa ya yang paling untung?";
+  renderCode(l.pre);hud();
+}
+function choose(i){
+  if(S.lock)return;S.lock=true;
+  const it=R.items[i],ok=i==R.best;
+  document.querySelectorAll(".card").forEach(b=>b.disabled=true);
+  const k=$("kid"),sc=$("scene");
+  $("bub").textContent="Aku beli "+it.n+"!";
+  k.classList.add("walk");k.style.left=(sc.clientWidth-250)+"px";
+  setTimeout(()=>{
+    k.classList.remove("walk");
+    const f=document.createElement("span");f.className="fly";f.textContent=it.e;
+    f.style.left=(sc.clientWidth-160)+"px";f.style.bottom="70px";sc.appendChild(f);
+    requestAnimationFrame(()=>{f.style.left=(sc.clientWidth-190)+"px";f.style.bottom="40px"});
+    setTimeout(()=>f.remove(),1000);
+    reveal(i,ok);
+  },1400);
+}
+function branchTxt(it){
+  const l=LV[S.lv];
+  return it.b<0?"kondisi <b>if</b> salah → dilewati, tanpa diskon":"masuk cabang <b>"+l.bn[it.b]+"</b> → "+l.ds[it.b];
+}
+function coins(n){for(let j=0;j<n;j++){const c=document.createElement("span");c.className="coin";c.textContent="🪙";c.style.left=rnd(5,95)+"%";c.style.animationDelay=(j*60)+"ms";$("scene").appendChild(c);setTimeout(()=>c.remove(),1600)}}
+function reveal(i,ok){
+  const l=LV[S.lv],it=R.items[i],best=R.items[R.best];
+  renderCode((it.b>=0?l.br[it.b]:[]).concat(l.pre));
+  document.querySelectorAll(".card").forEach((b,j)=>{
+    const x=R.items[j];b.classList.add("shown");
+    b.querySelector(".res").innerHTML=`${branchTxt(x)}<br>potongan ${rp(x.d)} · bayar <b>${rp(x.pay)}</b>`;
+    if(j==R.best)b.classList.add("best");else if(j==i)b.classList.add("bad");
+  });
+  if(ok){
+    S.sc+=100;$("bub").textContent="Yeay, hemat "+rp(it.d)+"! 🎉";
+    $("msg").innerHTML=`✅ <b>Tepat!</b> ${it.n}: ${branchTxt(it)}. Kamu bayar ${rp(it.pay)}.`;coins(10);
+  }else{
+    S.hp--;$("bub").textContent="Yah, ternyata ada yang lebih hemat… 😢";
+    $("msg").innerHTML=`❌ <b>Belum tepat.</b> ${it.n}: ${branchTxt(it)}.<br>Yang terbaik: <b>${best.n}</b>, ${branchTxt(best)}.`;
+  }
+  hud();
+  const nb=$("next");nb.classList.remove("hide");nb.focus();
+  nb.onclick=()=>{
+    if(S.hp<=0)return gameOver();
+    if(S.rd>=PER)return startMC();
+    S.rd++;newRound();
+  };
+}
+
+/* ===== FASE 2: PILIH KODE C YANG BENAR ===== */
+function startMC(){S.mi=0;showMC()}
+function showMC(){
+  const l=LV[S.lv],q=l.mc[S.mi];S.lock=false;
+  mode("m");hud("Pilih kode "+(S.mi+1)+"/"+l.mc.length);
+  S.opts=shuf([{t:q.a,ok:true},...q.w.map(t=>({t,ok:false}))]);
+  $("mQ").innerHTML="🧩 <b>Pilih kode C yang benar!</b> "+q.q;
+  $("opts").innerHTML=S.opts.map((o,i)=>`<button class="opt" data-i="${i}"><pre>${esc(o.t)}</pre></button>`).join("");
+  document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pickOpt(+b.dataset.i));
+  $("mMsg").textContent="";$("mNext").classList.add("hide");
+  const k=$("kid");k.style.transition="";k.classList.remove("walk");k.style.left="12px";
+  $("bub").textContent="Hmm, kode yang mana ya yang benar?";
+}
+function pickOpt(i){
+  if(S.lock)return;S.lock=true;
+  const l=LV[S.lv],q=l.mc[S.mi],ok=S.opts[i].ok;
+  document.querySelectorAll(".opt").forEach((b,j)=>{b.disabled=true;if(S.opts[j].ok)b.classList.add("ok");else if(j==i)b.classList.add("no")});
+  if(ok){S.sc+=150;$("bub").textContent="Kodenya benar! 🎉";coins(8);$("mMsg").innerHTML="✅ <b>Benar!</b> "+q.e}
+  else{S.hp--;$("bub").textContent="Aduh, kodenya salah… 😢";$("mMsg").innerHTML="❌ <b>Belum tepat.</b> "+q.e}
+  hud("Pilih kode "+(S.mi+1)+"/"+l.mc.length);
+  const nb=$("mNext");nb.classList.remove("hide");nb.focus();
+  nb.onclick=()=>{
+    if(S.hp<=0)return gameOver();
+    if(S.mi+1<l.mc.length){S.mi++;showMC()}else levelDone();
+  };
+}
+
+function levelDone(){
+  if(S.lv==LV.length-1)return overlay("Tamat! Jagoan percabangan C 🏆","Skor akhirmu <b>"+S.sc+"</b>. Kamu sudah menguasai if, else if, else, && dan || di bahasa C, baik membaca maupun memilih kodenya.","Main lagi",()=>{S={lv:0,rd:1,hp:3,sc:0,scStart:0};startLevel(0,false)});
+  overlay("Level "+(S.lv+1)+" selesai! 🎉","Skor sementara: <b>"+S.sc+"</b>. Lanjut ke level berikutnya.","Level "+(S.lv+2),()=>startLevel(S.lv+1,false));
+}
+function startLevel(n,retry){
+  S.lv=n;S.rd=1;S.hp=3;if(retry)S.sc=S.scStart;else S.scStart=S.sc;
+  const l=LV[n];
+  overlay("Level "+(n+1)+": "+l.n,l.intro+"<br><br>Tiap level ada 2 tahap: <b>tebak diskon</b>, lalu <b>pilih kode C yang benar</b>.","Ayo jajan!",newRound);
+  mode("p");renderCode(l.pre);hud();
+}
+$("face").src=FACE;$("ovFace").src=FACE;
+
+S={lv:0,rd:1,hp:3,sc:0,scStart:0};
+overlay("Kantin Diskon · Bahasa C 🏪","Kamu lapar dan Kantin Bu Eni sedang diskon! Aturan diskonnya ditulis dalam <b>kode C</b>. Telusuri percabangan <b>if, else if, else</b>, lalu pilih kode yang benar. 5 level, 3 nyawa per level.","Mulai",()=>startLevel(0,false));
+</script>
+</body>
+</html>
